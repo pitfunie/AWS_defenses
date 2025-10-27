@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS Under Attack: The IPVanish Crisis</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            color: #fff;
+            font-family: -apple-system, sans-serif;
+            overflow: hidden;
+        }
+
+        /* Crisis Header */
+        header {
+            background: linear-gradient(90deg, #000, #1a0000, #000);
+            padding: 20px;
+            border-bottom: 2px solid #ff0066;
+            animation: alertPulse 2s infinite;
+        }
+
+        @keyframes alertPulse {
+            50% {
+                border-bottom-color: #ff0000;
+                box-shadow: 0 5px 30px rgba(255, 0, 0, 0.5);
+            }
+        }
+
+        h1 {
+            font-size: 2.5em;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+        }
+
+        .metric {
+            font-size: 1.8em;
+            padding: 10px 20px;
+            border-radius: 5px;
+            background: rgba(255, 0, 0, 0.1);
+        }
+
+        #revenue-loss {
+            background: rgba(255, 0, 0, 0.3);
+            border: 1px solid #ff0066;
+            animation: moneyBurn 1s infinite;
+            font-weight: bold;
+            color: #ff0066;
+        }
+
+        @keyframes moneyBurn {
+            50% {
+                transform: scale(1.05);
+                text-shadow: 0 0 20px #ff0066;
+            }
+        }
+
+        /* Main Stage */
+        .split-view {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            height: calc(100vh - 200px);
+            gap: 20px;
+            padding: 20px;
+        }
+
+        /* User Pain (Left) */
+        .user-side {
+            background: rgba(10, 10, 10, 0.9);
+            border: 2px solid #ff0066;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .browser-window {
+            background: #1a1a1a;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .browser-bar {
+            background: #2a2a2a;
+            padding: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .url {
+            color: #888;
+            font-family: monospace;
+        }
+
+        .refresh-btn {
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 1.5em;
+            cursor: pointer;
+        }
+
+        .browser-content {
+            padding: 40px;
+            text-align: center;
+            min-height: 300px;
+        }
+
+        .error-503 {
+            display: none;
+        }
+
+        .error-503 h2 {
+            color: #ff0066;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .login-form input {
+            display: block;
+            width: 100%;
+            margin: 10px 0;
+            padding: 12px;
+            background: #222;
+            border: 1px solid #444;
+            border-radius: 5px;
+            color: #fff;
+        }
+
+        .login-form button {
+            width: 100%;
+            padding: 12px;
+            background: #0066ff;
+            border: none;
+            border-radius: 5px;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .spinner {
+            display: none;
+            font-size: 2em;
+            margin-top: 20px;
+        }
+
+        .user-frustration {
+            margin-top: 20px;
+            text-align: center;
+            color: #888;
+        }
+
+        /* AWS Defense (Right) */
+        .aws-side {
+            background: #000;
+            border: 1px solid #00ffcc;
+            border-radius: 10px;
+            padding: 20px;
+            position: relative;
+        }
+
+        .service {
+            display: inline-block;
+            padding: 12px 20px;
+            margin: 5px;
+            border-radius: 5px;
+            background: rgba(0, 255, 204, 0.1);
+            border: 1px solid #00ffcc;
+            transition: all 0.3s;
+        }
+
+        .service[data-status="warning"] {
+            border-color: #ffcc00;
+            background: rgba(255, 204, 0, 0.2);
+            animation: warningPulse 1s infinite;
+        }
+
+        .service[data-status="critical"] {
+            border-color: #ff0066;
+            background: rgba(255, 0, 102, 0.3);
+            animation: criticalShake 0.5s infinite;
+        }
+
+        @keyframes warningPulse {
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        @keyframes criticalShake {
+            25% {
+                transform: translateX(-5px);
+            }
+
+            75% {
+                transform: translateX(5px);
+            }
+        }
+
+        /* Attack Canvas */
+        #attack-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        /* Control Panel */
+        .control-panel {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(180deg, transparent, #000);
+            padding: 20px;
+            text-align: center;
+        }
+
+        button {
+            padding:15px 30px; font-size: 1.1em; font-weight: bold; border: 2px solid #00ffcc; background: rgba(0,0,0,0.8); color: #fff; border-radius: 5px; cursor: pointer; margin: 0 5px; }
+button:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(0,255,204,0.5); }
+button:disabled { opacity: 0.3; cursor: not-allowed; }
+
+/* Decision Timer */
+.decision-timer { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 4em; font-weight: bold; color: #ff0066; text-shadow: 0 0 30px #ff0066; z-index: 2000; display: none; }
+</style>
+</head>
+
+<body>
+
+    <header>
+        <h1>100M Botnet Attack in Progress</h1>
+        <div class="status-bar">
+            <span class="metric" id="attack-rate">0 req/sec</span>
+            <span class="metric" id="blocked-count">0 blocked</span>
+            <span class="metric" id="revenue-loss">$0/min lost</span>
+        </div>
+    </header>
+
+    <div class="split-view">
+        <!-- User Experience -->
+        <section class="user-side">
+            <div class="browser-window">
+                <div class="browser-bar">
+                    <span class="url">https://ipvanish.com/login</span>
+                    <button class="refresh-btn" onclick="refreshPage()">↻</button>
+                </div>
+                <div class="browser-content">
+                    <div class="error-503">
+                        <h2>503 Service Unavailable</h2>
+                        <p>Our servers are experiencing high traffic. Please try again.</p>
+                    </div>
+                    <div class="login-form">
+                        <input type="email" placeholder="Email">
+                        <input type="password" placeholder="Password">
+                        <button onclick="attemptLogin()">Sign In</button>
+                        <div class="spinner">⌛ Loading...</div>
+                    </div>
+                </div>
+            </div>
+            <div class="user-frustration">
+                <span id="refresh-count">0</span> refreshes |
+                <span id="wait-time">0:00</span> waiting
+            </div>
+        </section>
+
+        <!-- AWS Infrastructure -->
+        <section class="aws-side">
+            <canvas id="attack-canvas"></canvas>
+            <div class="aws-layers">
+                <h3>Public Zone</h3>
+                <div class="service route53">Route 53</div>
+                <div class="service apigw">API Gateway</div>
+                <div class="service cloudfront">CloudFront</div>
+                <div class="service waf">WAF</div>
+
+                <h3>Security Layer</h3>
+                <div class="service guardduty">GuardDuty AI</div>
+                <div class="service shield">Shield Advanced</div>
+
+                <h3>Private Zone (10.0.0.0/16)</h3>
+                <div class="service alb">ALB</div>
+                <div class="service cognito">Cognito</div>
+                <div class="service rds">RDS</div>
+            </div>
+        </section>
+    </div>
+
+    <div class="decision-timer" id="timer">2:47</div>
+
+    <div class="control-panel">
+        <button onclick="startAttack()">🚨 Start 100M Bot Attack</button>
+        <button onclick="enableAI()" disabled>🧠 Enable GuardDuty AI</button>
+        <button onclick="activateWAF()" disabled>🛡️ WAF Bot Control</button>
+        <button onclick="failoverMode()" disabled>🔄 Failover Mode</button>
+    </div>
+
+    <script>
+        // State management
+        let state = {
+            underAttack: false,
+            refreshes: 0,
+            startTime: null,
+            attackIntensity: 0,
+            revenue: 47000,
+            blocked: 0,
+            aiEnabled: false
+        };
+
+        // Canvas setup
+        function initCanvas() {
+            const canvas = document.getElementById('attack-canvas');
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            return ctx;
+        }
+
+        // Attack visualization
+        let particles = [];
+        function animateAttack() {
+            const ctx = initCanvas();
+            const canvas = ctx.canvas;
+
+            // Create new particles
+            if (state.underAttack) {
+                for (let i = 0; i < state.attackIntensity; i++) {
+                    particles.push({
+                        x: 0,
+                        y: Math.random() * canvas.height,
+                        vx: 2 + Math.random() * 3,
+                        color: state.aiEnabled ? '#00ff88' : '#ff0066',
+                        blocked: Math.random() < state.blocked / 100000000
+                    });
+                }
+            }
+
+            // Update and draw particles
+            ctx.fillStyle = 'rgba(0,0,0,0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            particles = particles.filter(p => {
+                p.x += p.vx;
+                ctx.fillStyle = p.blocked ? '#ffcc00' : p.color;
+                ctx.fillRect(p.x, p.y, 3, 2);
+                return p.x < canvas.width;
+            });
+
+            requestAnimationFrame(animateAttack);
+        }
+
+        // Start attack
+        function startAttack() {
+            state.underAttack = true;
+            state.attackIntensity = 50;
+            state.startTime = Date.now();
+
+            document.querySelectorAll('.service').forEach(s => s.setAttribute('data-status', 'critical'));
+            document.querySelector('.error-503').style.display = 'block';
+            document.querySelector('.login-form').style.display = 'none';
+
+            document.querySelector('button[onclick="enableAI()"]').disabled = false;
+            document.querySelector('button[onclick="activateWAF()"]').disabled = false;
+            document.querySelector('button[onclick="failoverMode()"]').disabled = false;
+
+            updateMetrics();
+            showTimer();
+        }
+
+        // Update metrics
+        function updateMetrics() {
+            if (state.underAttack) {
+                const rate = state.aiEnabled ? '2.1M' : '10M';
+                const blocked = state.blocked.toLocaleString();
+                const loss = state.aiEnabled ? '$12k' : '$47k';
+
+                document.getElementById('attack-rate').textContent = rate + ' req/sec';
+                document.getElementById('blocked-count').textContent = blocked + ' blocked';
+                document.getElementById('revenue-loss').textContent = loss + '/min lost';
+
+                state.blocked += state.aiEnabled ? 8000000 : 100000;
+                setTimeout(updateMetrics, 100);
+            }
+        }
+
+        // Timer
+        function showTimer() {
+            const timer = document.getElementById('timer');
+            timer.style.display = 'block';
+            let seconds = 167;
+
+            const countdown = setInterval(() => {
+                        seconds--;
+                        const mins = Math.floor(seconds / 60);
+                        const secs = seconds % 60;
+                        timer.textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+
+                        if (seconds <= 0) {
+                            timer.textContent = 'DECISION TIME';
+                            timer.style.fontSize = '3em';
+                            clearInterval(countdown);
+                        }
+                    }, 1000);
+                }
+
+                // User actions
+                function refreshPage() {
+                    state.refreshes++;
+                    document.getElementById('refresh-count').textContent = state.refreshes;
+                    document.querySelector('.spinner').style.display = 'block';
+                    setTimeout(() => {
+                        document.querySelector('.spinner').style.display = 'none';
+                    }, 2000);
+                }
+
+                function attemptLogin() {
+                    if (state.underAttack) {
+                        refreshPage();
+                    }
+                }
+
+                // Defense actions
+                function enableAI() {
+                    state.aiEnabled = true;
+                    state.attackIntensity = 20;
+                    document.querySelector('.service.guardduty').setAttribute('data-status', 'warning');
+                    document.querySelector('.service.waf').setAttribute('data-status', 'warning');
+                }
+
+                function activateWAF() {
+                    state.blocked = 90000000;
+                    document.querySelector('.service.waf').textContent = 'WAF (Bot Control ON)';
+                    document.querySelector('.service.waf').setAttribute('data-status', 'warning');
+                }
+
+                function failoverMode() {
+                    state.attackIntensity = 5;
+                    document.querySelectorAll('.service').forEach(s => s.setAttribute('data-status', 'warning'));
+                    document.querySelector('.error-503').style.display = 'none';
+                    document.querySelector('.login-form').style.display = 'block';
+                    setTimeout(() => {
+                        document.querySelectorAll('.service').forEach(s => s.setAttribute('data-status', 'normal'));
+                    }, 3000);
+                }
+
+                // Update wait time
+                setInterval(() => {
+                    if (state.startTime) {
+                        const elapsed = Math.floor((Date.now() - state.startTime) / 1000);
+                        const mins = Math.floor(elapsed / 60);
+                        const secs = elapsed % 60;
+                        document.getElementById('wait-time').textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+                    }
+                }, 1000);
+
+                // Initialize
+                window.onload = () => {
+                    initCanvas();
+                    animateAttack();
+                };
+            </script>
+
+</body>
+
+</html>
